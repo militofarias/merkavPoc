@@ -60,6 +60,20 @@ function isGrupo(rodada: string): boolean {
   return r === "tt" || r === "grupos" || r === "fase de grupos";
 }
 
+/** Restrição cadastrada substitui a regra genérica de fora de CG para esse atleta. */
+function temRestricaoParticular(
+  restr: CronogramaInput["restricoes"],
+  jogador: string
+): boolean {
+  const r = restr?.[jogador];
+  if (!r) return false;
+  return !!(
+    r.dias_proibidos?.length ||
+    (r.hora_minima && Object.keys(r.hora_minima).length) ||
+    (r.hora_maxima && Object.keys(r.hora_maxima).length)
+  );
+}
+
 export function validar(data: CronogramaInput): {
   erros: string[];
   avisos: string[];
@@ -76,12 +90,14 @@ export function validar(data: CronogramaInput): {
   for (const j of jogos) {
     const dw = diaSemana(j.data);
     for (const p of j.jogadores) {
-      if (fora[p]) {
+      if (fora[p] !== undefined && !temRestricaoParticular(restr, p)) {
         const minimo = fora[p];
-        if (j.data < minimo) {
+        if (minimo && j.data < minimo) {
           erros.push(
             `${j.id}: ${p} em ${j.data} (liberado a partir de ${minimo})`
           );
+        } else if (!minimo && DIAS.indexOf(dw) < 4) {
+          erros.push(`${j.id}: ${p} fora de CG em ${dw}`);
         }
       }
       const r = restr[p] || {};

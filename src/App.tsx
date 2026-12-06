@@ -9,7 +9,7 @@ const HORARIOS_PADRAO: Record<string, string> = {
 };
 
 const DIRETRIZES = [
-  "Jogadores fora de Campina Grande só a partir de sexta-feira (salvo data específica por atleta).",
+  "Fora de Campina Grande: só a partir de sexta (ou data liberada por atleta), exceto quem tiver restrição particular — aí vale só a restrição, mesmo liberando dias antes de sexta.",
   "Evitar mais de um jogo por dia do mesmo jogador, sempre que possível.",
   "Se 2 jogos no dia: classe menor primeiro; na mesma categoria, Master antes do normal.",
   "Priorizar fases iniciais no início da semana, salvo atletas de fora.",
@@ -18,11 +18,22 @@ const DIRETRIZES = [
 ];
 
 const SAMPLE_JSON: CronogramaInput = {
-  fora_cg: { "Heloisa Freire": "2026-09-25" },
+  fora_cg: {
+    "Heloisa Freire": "2026-09-25",
+    "Beatriz Ramos": "2026-09-25",
+  },
   restricoes: {
     "Beatriz Ramos": { dias_proibidos: ["segunda", "sexta"] },
   },
   jogos: [
+    {
+      id: "4FS-TT",
+      prova: "4FS",
+      rodada: "TT",
+      data: "2026-09-22",
+      hora: "18:00",
+      jogadores: ["Beatriz Ramos", "Alanny Macedo"],
+    },
     {
       id: "4FS-1",
       prova: "4FS",
@@ -264,6 +275,8 @@ export default function App() {
           />
           <p style={{ fontSize: "0.8rem", color: "#64748b" }}>
             Inclua no JSON em <code>fora_cg</code> com data mínima (YYYY-MM-DD).
+            Quem também tiver entrada em <code>restricoes</code> ignora esta
+            regra e segue só a restrição.
           </p>
         </section>
       )}
@@ -274,7 +287,8 @@ export default function App() {
           <textarea value={restrText} onChange={(e) => setRestrText(e.target.value)} />
           <p style={{ fontSize: "0.8rem", color: "#64748b" }}>
             Registre no JSON em <code>restricoes</code> (dias_proibidos,
-            hora_minima).
+            hora_minima). Se o atleta for de fora, esta restrição substitui a
+            data mínima de sexta.
           </p>
         </section>
       )}
